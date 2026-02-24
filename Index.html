@@ -134,11 +134,11 @@
 
             // 2. Lógica por cada día
             DIAS_CONFIG.forEach(dia => {
-                [span_3](start_span)if (dia.turnos === 0) return; // Ignora Lunes y Martes[span_3](end_span)
+                if (dia.turnos === 0) return; // Ignora Lunes y Martes [cite: 10, 11]
 
                 for (let t = 0; t < dia.turnos; t++) {
                     // Simulación de lógica: 
-                    [span_4](start_span)// Si el reporte previo del mismo día de la semana fue "No", repetir[span_4](end_span).
+                    // Si el reporte previo del mismo día de la semana fue "No", repetir[cite: 21].
                     // Para este ejemplo, buscamos si hay algún territorio "No" finalizado recientemente.
                     
                     let territorioAsignado;
@@ -150,7 +150,7 @@
                         territorioAsignado = pendiente.Territorio;
                         esReasignado = true;
                     } else {
-                        [span_5](start_span)[span_6](start_span)// Buscar el que tiene la fecha más antigua (Antigüedad)[span_5](end_span)[span_6](end_span)
+                        // Buscar el que tiene la fecha más antigua (Antigüedad) [cite: 29, 42]
                         let listaOrdenada = Object.keys(historial).sort((a, b) => {
                             const fechaA = historial[a] ? new Date(historial[a]['Última Fecha']) : new Date(0);
                             const fechaB = historial[b] ? new Date(historial[b]['Última Fecha']) : new Date(0);
@@ -179,7 +179,7 @@
             document.getElementById('dashboard').appendChild(div);
         }
 
-        [span_7](start_span)// Función para compartir/descargar JPEG[span_7](end_span)
+        // Función para compartir/descargar JPEG 
         document.getElementById('btn-share').addEventListener('click', () => {
             html2canvas(document.getElementById('capture-area')).then(canvas => {
                 const link = document.createElement('a');
