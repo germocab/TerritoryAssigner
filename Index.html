@@ -3,193 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Asignador de Territorios</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <style>
-        :root {
-            --bg-color: #f4f7f6;
-            --card-bg: #ffffff;
-            --primary: #2ecc71; /* Verde para nuevo */
-            --warning: #f39c12; /* Naranja para reasignado */
-            --text: #333;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .header { text-align: center; margin-bottom: 30px; }
-        
-        .grid-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            width: 100%;
-            max-width: 1100px;
-        }
-
-        .card {
-            background: var(--card-bg);
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            text-align: center;
-            cursor: pointer;
-            transition: transform 0.2s;
-            border-top: 8px solid var(--primary);
-        }
-
-        .card.reassigned { border-top-color: var(--warning); }
-        .card:hover { transform: translateY(-5px); }
-
-        .day-name { font-weight: bold; font-size: 1.1em; margin-bottom: 5px; }
-        .date-label { font-size: 0.85em; color: #666; margin-bottom: 15px; }
-        
-        .territory-circle {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 10px auto;
-            font-size: 1.5em;
-            font-weight: bold;
-            color: white;
-            background-color: var(--primary);
-        }
-
-        .reassigned .territory-circle { background-color: var(--warning); }
-
-        .status-text { font-size: 0.8em; font-weight: bold; text-transform: uppercase; margin-top: 10px; }
-        .status-new { color: var(--primary); }
-        .status-repeat { color: var(--warning); }
-
-        #btn-share {
-            margin-top: 40px;
-            padding: 12px 25px;
-            background: #333;
-            color: white;
-            border: none;
-            border-radius: 25px;
-            cursor: pointer;
-            font-size: 1em;
-        }
-    </style>
+    <title>Territory Assigner</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <div class="container">
+        <header>
+            <h1>Hola Germán</h1>
+            <p id="current-week">Para la semana del 2 de Marzo al 8 de Marzo de 2026</p>
+        </header>
 
-    <div class="header" id="capture-area">
-        <h1>Hola Germán</h1>
-        <p id="week-range">Semana del 2 de Marzo al 8 de Marzo de 2026</p>
-        
-        <div class="grid-container" id="dashboard">
+        <div class="grid-schedule" id="capture-area">
             </div>
+
+        <div class="actions">
+            <button id="share-btn" class="btn-share">Compartir programación</button>
+        </div>
     </div>
 
-    <button id="btn-share">Descargar como JPEG</button>
-
-    <script>
-        const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSlEEU_HGRyW_4isWQydT0s0gSwEJ41O1cLBBhhoBuzh8TrkUjH4jvG9fy_5AfJu5r_NzHvmGULdvBA/pub?output=csv';
-        const TOTAL_TERRITORIOS = 36;
-        
-        // Días a procesar (Lunes, Martes no cuentan para territorio, Miércoles x2, Jueves x1, Viernes x2, Domingo x1)
-        const DIAS_CONFIG = [
-            { nombre: 'Lunes', fecha: '2026-03-02', turnos: 0 },
-            { nombre: 'Martes', fecha: '2026-03-03', turnos: 0 },
-            { nombre: 'Miércoles', fecha: '2026-03-04', turnos: 2 },
-            { nombre: 'Jueves', fecha: '2026-03-05', turnos: 1 },
-            { nombre: 'Viernes', fecha: '2026-03-06', turnos: 2 },
-            { nombre: 'Domingo', fecha: '2026-03-08', turnos: 1 }
-        ];
-
-        async function init() {
-            Papa.parse(CSV_URL, {
-                download: true,
-                header: true,
-                complete: function(results) {
-                    const data = results.data;
-                    generarAsignaciones(data);
-                }
-            });
-        }
-
-        function generarAsignaciones(data) {
-            const dashboard = document.getElementById('dashboard');
-            
-            // 1. Obtener historial por territorio
-            let historial = {};
-            for(let i=1; i<=TOTAL_TERRITORIOS; i++) {
-                const registros = data.filter(d => d.Territorio == i);
-                historial[i] = registros.sort((a, b) => new Date(b['Última Fecha']) - new Date(a['Última Fecha']))[0];
-            }
-
-            // 2. Lógica por cada día
-            DIAS_CONFIG.forEach(dia => {
-                if (dia.turnos === 0) return; // Ignora Lunes y Martes [cite: 10, 11]
-
-                for (let t = 0; t < dia.turnos; t++) {
-                    // Simulación de lógica: 
-                    // Si el reporte previo del mismo día de la semana fue "No", repetir[cite: 21].
-                    // Para este ejemplo, buscamos si hay algún territorio "No" finalizado recientemente.
-                    
-                    let territorioAsignado;
-                    let esReasignado = false;
-
-                    const pendiente = data.find(d => d['Día Semanal'] === dia.nombre && d.Finalizado === 'No');
-
-                    if (pendiente) {
-                        territorioAsignado = pendiente.Territorio;
-                        esReasignado = true;
-                    } else {
-                        // Buscar el que tiene la fecha más antigua (Antigüedad) [cite: 29, 42]
-                        let listaOrdenada = Object.keys(historial).sort((a, b) => {
-                            const fechaA = historial[a] ? new Date(historial[a]['Última Fecha']) : new Date(0);
-                            const fechaB = historial[b] ? new Date(historial[b]['Última Fecha']) : new Date(0);
-                            return fechaA - fechaB;
-                        });
-                        territorioAsignado = listaOrdenada[0];
-                        delete historial[territorioAsignado]; // No repetir en la misma semana
-                    }
-
-                    crearTarjeta(dia, territorioAsignado, esReasignado);
-                }
-            });
-        }
-
-        function crearTarjeta(dia, num, esReasignado) {
-            const div = document.createElement('div');
-            div.className = `card ${esReasignado ? 'reassigned' : ''}`;
-            div.innerHTML = `
-                <div class="day-name">${dia.nombre}</div>
-                <div class="date-label">${dia.fecha}</div>
-                <div class="status-text ${esReasignado ? 'status-repeat' : 'status-new'}">
-                    ${esReasignado ? 'A completar' : 'Territorio Nuevo'}
+    <div id="modal-select" class="modal">
+        <div class="modal-content">
+            <button class="close-btn">&larr;</button>
+            <h2 id="modal-day-name">Lunes</h2>
+            <p>Añade un Territorio</p>
+            <div class="territory-grid" id="territory-options">
                 </div>
-                <div class="territory-circle">${num}</div>
-            `;
-            document.getElementById('dashboard').appendChild(div);
-        }
+            <button id="assign-confirm" class="btn-primary" disabled>Asignar</button>
+        </div>
+    </div>
 
-        // Función para compartir/descargar JPEG 
-        document.getElementById('btn-share').addEventListener('click', () => {
-            html2canvas(document.getElementById('capture-area')).then(canvas => {
-                const link = document.createElement('a');
-                link.download = 'programacion-semanal.jpg';
-                link.href = canvas.toDataURL('image/jpeg');
-                link.click();
-            });
-        });
-
-        init();
-    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
